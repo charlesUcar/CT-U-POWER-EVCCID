@@ -183,58 +183,28 @@ module.exports = function withProGuardSecurity(config) {
 -dontwarn kotlinx.**
 -dontwarn javax.annotation.**
 
-# MainActivity - 只保留絕對必要的公共接口，內部實現全部混淆
-# 注意：類名必須保留（在 AndroidManifest.xml 中引用），但所有內部實現都可以混淆
--keep,allowobfuscation class ${packageName}.MainActivity {
-    public <init>();
-    public void onCreate(android.os.Bundle);
-    public java.lang.String getMainComponentName();
-    public com.facebook.react.ReactActivityDelegate createReactActivityDelegate();
-    public void invokeDefaultOnBackPressed();
-}
-# 只保留必要的公共方法，其他所有成員（包括私有方法、欄位、內部類）都可以混淆或移除
--keepclassmembers,allowobfuscation class ${packageName}.MainActivity {
-    <fields>;
-    <methods>;
-}
+# ============================================
+# Expo 模組保護（必要！Expo 模組透過反射載入，R8 無法追蹤）
+# expo-sharing / expo-file-system 等模組的 AAR 不含 consumer ProGuard rules，
+# 若不 keep，R8 會將 SharingModule、FileSystemModule 等類視為死碼移除，
+# 導致 JS 端呼叫 native 功能時靜默失敗。
+# ============================================
+-keep class expo.modules.** { *; }
+-keep class expo.** { *; }
 
-# MainApplication - 只保留必要的接口
--keep,allowobfuscation class ${packageName}.MainApplication {
-    public <init>();
-    public void onCreate();
-    public void onConfigurationChanged(android.content.res.Configuration);
-}
-# 只保留必要的公共方法
--keepclassmembers,allowobfuscation class ${packageName}.MainApplication {
-    <fields>;
-    <methods>;
-}
+# 所有 ContentProvider 子類的類名不可混淆（在 AndroidManifest.xml 中以全名引用）
+-keep class * extends android.content.ContentProvider { *; }
 
-# Expo FileProvider 類 - 只保留絕對必要的接口（FileProvider 必須保留類名和必要方法）
-# FileProvider 類名必須保留（在 AndroidManifest.xml 中引用），但內部實現可以混淆
--keep,allowobfuscation class expo.modules.filesystem.FileSystemFileProvider {
-    public <init>(...);
-    public android.net.Uri getUriForFile(android.content.Context, java.lang.String, java.io.File);
-}
-# 只保留必要的公共方法，其他所有成員都可以混淆
--keepclassmembers,allowobfuscation class expo.modules.filesystem.FileSystemFileProvider {
-    <fields>;
-    <methods>;
-}
+# ============================================
+# React Native / Hermes 保護
+# ============================================
+-keep class com.facebook.react.** { *; }
+-keep class com.facebook.hermes.** { *; }
+-keep class com.facebook.jni.** { *; }
 
--keep,allowobfuscation class expo.modules.sharing.SharingFileProvider {
-    public <init>(...);
-    public android.net.Uri getUriForFile(android.content.Context, java.lang.String, java.io.File);
-}
-# 只保留必要的公共方法，其他所有成員都可以混淆
--keepclassmembers,allowobfuscation class expo.modules.sharing.SharingFileProvider {
-    <fields>;
-    <methods>;
-}
-
-# 注意：上述類的類名必須保留（因為在 AndroidManifest.xml 中引用）
-# 但使用 allowobfuscation 允許所有內部實現（方法名、欄位名、參數等）被混淆
-# 這樣可以大大降低反編譯後的可讀性
+# MainActivity & MainApplication
+-keep class ${packageName}.MainActivity { *; }
+-keep class ${packageName}.MainApplication { *; }
 `;
             securityRules += obfuscationRules;
           }

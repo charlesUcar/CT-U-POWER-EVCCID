@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import dayjs from 'dayjs';
 import Toast from 'react-native-toast-message';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type SetModalVisibleType = (value: boolean) => void;
 type SetListTimeRangeType = ({
@@ -20,6 +21,9 @@ interface Props {
 }
 
 function DateTimePickerModal({ setModalVisible, setListTimeRange }: Props) {
+  // 獲取安全區域的 insets，用於處理導航列遮擋問題
+  const insets = useSafeAreaInsets();
+
   // dateTimePicker
   const [startTime, setStartTime] = useState<Date>();
   const [endTime, setEndTime] = useState<Date>();
@@ -142,7 +146,7 @@ function DateTimePickerModal({ setModalVisible, setListTimeRange }: Props) {
   }, [startTime, endTime]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingBottom: insets.bottom }]}>
       <View style={styles.dateTimePickerContainer}>
         <TouchableOpacity
           style={styles.emptyArea}

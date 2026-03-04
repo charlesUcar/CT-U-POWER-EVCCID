@@ -6,13 +6,13 @@ export default {
   name: IS_DEV
     ? 'U-POWER-EVCCID-Dev'
     : IS_STAGING
-    ? 'U-POWER-EVCCID-Staging'
-    : 'U-POWER-EVCCID',
+      ? 'U-POWER-EVCCID-Staging'
+      : 'U-POWER-EVCCID',
   slug: IS_DEV
     ? 'u-power-evccid-dev'
     : IS_STAGING
-    ? 'u-power-evccid-staging'
-    : 'u-power-evccid',
+      ? 'u-power-evccid-staging'
+      : 'u-power-evccid',
   version: '1.4.3',
   orientation: 'portrait',
   icon: './assets/icon.png',
@@ -31,8 +31,8 @@ export default {
     bundleIdentifier: IS_DEV
       ? 'com.upower.evccid.dev'
       : IS_STAGING
-      ? 'com.upower.evccid.staging'
-      : 'com.upower.evccid',
+        ? 'com.upower.evccid.staging'
+        : 'com.upower.evccid',
     buildNumber: '1.4.3',
     googleServicesFile: './GoogleService-Info.plist',
   },
@@ -46,13 +46,13 @@ export default {
     package: IS_DEV
       ? 'com.upower.evccid.development'
       : IS_STAGING
-      ? 'com.upower.evccid.staging'
-      : 'com.upower.evccid',
+        ? 'com.upower.evccid.staging'
+        : 'com.upower.evccid',
     googleServicesFile: IS_DEV
       ? './google-services-dev.json'
       : IS_STAGING
-      ? './google-services-staging.json'
-      : './google-services-prod.json',
+        ? './google-services-staging.json'
+        : './google-services-prod.json',
   },
   web: {
     favicon: './assets/favicon.png',
@@ -62,8 +62,8 @@ export default {
       projectId: IS_DEV
         ? '30a9ef20-70b4-49cc-a899-1868b0ab3eff'
         : IS_STAGING
-        ? 'bf339734-6216-4650-b0dd-84cab5294085'
-        : '7fa16fc6-0b91-4bd1-8695-a55464b0c2bb',
+          ? 'bf339734-6216-4650-b0dd-84cab5294085'
+          : '7fa16fc6-0b91-4bd1-8695-a55464b0c2bb',
       env: IS_DEV ? 'development' : IS_STAGING ? 'staging' : 'production',
     },
     // 環境變數 - 這些值會在 build 時被嵌入到應用中
