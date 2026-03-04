@@ -158,7 +158,9 @@ function HomeScreen({ navigation, route }) {
           ...listData,
           ...response.data.data,
         ];
-        generationExcel(currentDownloadData);
+        generationExcel(currentDownloadData).catch((error) => {
+          console.error('Error generating Excel:', error);
+        });
       }
       return;
     }
@@ -190,14 +192,46 @@ function HomeScreen({ navigation, route }) {
       dayjs(listEndTime).format('YYMMDD') +
       '-VIN綁定記錄.xlsx';
 
-    const base64 = XLSX.write(wb, { type: 'base64' });
-    const filename = FileSystem.documentDirectory + currentFileName;
-    FileSystem.writeAsStringAsync(filename, base64, {
-      encoding: FileSystem.EncodingType.Base64,
-    }).then(() => {
-      Sharing.shareAsync(filename);
+    try {
+      const base64 = XLSX.write(wb, { type: 'base64' });
+
+      if (Platform.OS === 'android') {
+        const permissions =
+          await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+        if (!permissions.granted) {
+          setIsDownloadLoading(false);
+          return;
+        }
+        const fileUri = await FileSystem.StorageAccessFramework.createFileAsync(
+          permissions.directoryUri,
+          currentFileName,
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
+        await FileSystem.writeAsStringAsync(fileUri, base64, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+        Toast.show({
+          type: 'customSuccess',
+          text1: '檔案已儲存',
+          position: 'bottom',
+        });
+      } else {
+        const filename = FileSystem.documentDirectory + currentFileName;
+        await FileSystem.writeAsStringAsync(filename, base64, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+        await Sharing.shareAsync(filename);
+      }
+    } catch (error) {
+      console.error('Excel 下載/分享失敗:', error);
+      Toast.show({
+        type: 'customError',
+        text1: '檔案下載失敗',
+        position: 'bottom',
+      });
+    } finally {
       setIsDownloadLoading(false);
-    });
+    }
   };
 
   const handleLogout = async () => {
