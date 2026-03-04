@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.4.4] -2026-03-04
+
+### Fixed
+
+- 修復 Android 無法下載列表的問題
+
 ## [1.4.3] -2025-11-28
 
 ### Added
